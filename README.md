@@ -1,2 +1,493 @@
-# clawhunt-23619-delivery
-Blender GT 23619 | Release assets
+# 化学实验室 · GT 23619
+
+左侧水槽台、试剂架、玻璃移窗通风柜与入口木门。采用 Blender 5.0.0 制作的可编辑静态场景。投标文件的取数设定日期为 **2026-12-23 CST**，该日期是设定值，不代表工程制作时间。下列计数由 Blender Python 重开交付工程读取。
+
+## 文件清单
+
+解压 GT23619.zip 后，打开 **实验室.blend**。单独下载的 fixed.blend 与包内工程字节一致。无需外部素材库。
+
+| 包内文件 | 用途 |
+|---|---|
+| 实验室.blend | 原生工程 |
+| README.md | 参数、对象清单及验证入口 |
+| RIGHTS.md | 来源与授权 |
+| verifier-task.md | 任务、目标值与判定方法 |
+| check_gt.py | Blender 内运行的检查器 |
+| screenshots/01-main.png | 全景 |
+| screenshots/02-detail.png | 局部 |
+| screenshots/03-top.png | 俯视布局 |
+| screenshots/04-night.png | 夜景照明 |
+| screenshots/05-edit.png | 参数改变后的形态 |
+
+单独下载的五张图依次为 main.png、detail.png、top.png、night.png、edit.png。
+
+## 参数与机构
+
+在大纲中选择 **Lab_Root → 对象属性 → 自定义属性**。以米为长度单位。每次先改一项，检查完成后恢复默认值再改下一项。
+
+| 名称 | 默认值 | 范围 | 单位 | 功能 |
+|---|---:|---|---|---|
+| bench_height | 0.9 | 0.75 至 1 | m | 左侧水槽台中心高度，盆口和龙头随动 |
+| sash_open | 0.18 | 0 至 0.55 | 比例 | 玻璃及把手升程为输入值 × 0.55 m |
+| light_level | 1 | 0.2 至 2 | 倍率 | 室内主灯亮度倍数 |
+| bottle_count | 24 | 0 至 24 | 瓶 | 架上二十瓶和台面四瓶的显示量 |
+| door_angle | 0.18 | 0 至 1.2 | rad | 绕入口铰轴转动的角度 |
+| blind_angle | 0.5 | 0 至 1.2 | 无量纲 | 百叶转角为输入值 × 0.9 rad |
+
+建议先试 **bench_height**。附着于 台面前沿 的行程标识通过复制位置约束随机构移动，材质的“行程反馈”着色器节点组将下限到上限的进度映射成青色至琥珀色。切换到材质预览查看。精确目标值与固定参照物见 verifier-task.md。
+
+## 原生结构
+
+全场 434 个对象，其中网格 414、曲线 3、空物体 3、相机 5、灯光 9。共有 111 个修改器、7 条对象约束、430 条对象驱动曲线（不含灯光数据及材质节点的驱动），51 个材质数据块。墙面、地面、家具分开建模，材质用 Principled BSDF 等程序化节点，无未打包外部文件。工程含一个独立着色器节点组，无几何节点、骨骼绑定、时间线动画或物理仿真。
+
+相机 01_全景、02_结构 和 04_入口 可直接切换。Cycles 预设 1344 × 768，32 样本。夜景预置灯默认不参与日景渲染。在大纲中启用“夜景预置顶灯”（62 W），关闭“窗光太阳”和“窗洞面光”，调低世界环境亮度。复现夜景截图时将 Lab_Root 的 light_level 设为 0.26，世界背景强度设为 0.035，曝光相对默认值降低 1.1 EV；将窗外天光面材质 MAT_GPT_窗外天光 的 Principled BSDF 自发光强度从 1.7 调至 0.045。俯视剖切图隐藏顶板及外部天光面。
+
+## 运行检查
+
+在解压目录运行第一条；若使用单独下载的工程和脚本，运行第二条。
+
+    blender -b 实验室.blend --python check_gt.py
+    blender -b --factory-startup --disable-autoexec fixed.blend --python-exit-code 7 -P check_gt.py
+
+预期依次输出 PASS objects、PASS parameters、PASS packed-resources，退出码 0。检查器临时改变参数并恢复原值，不保存文件。还需检查外观与装配间隙；出现 FAIL、缺失资源、非预期穿插或悬空均不通过。
+
+## 工程对象逐项清单
+
+每行依次为对象名、类型、修改器数、约束数、对象驱动曲线数。含隐藏的编辑辅助件。
+
+~~~text
+01_全景	CAMERA	0	0	0
+02_结构	CAMERA	0	0	0
+04_入口	CAMERA	0	0	0
+05_通风柜	CAMERA	0	0	0
+Camera	CAMERA	0	1	0
+Lab_Root	EMPTY	0	0	0
+R2_墙洞切割	MESH	0	0	0
+R2_把手轴	MESH	1	0	0
+R2_柜体柔光	LIGHT	0	0	0
+R2_标线0	MESH	1	0	0
+R2_标线1	MESH	1	0	0
+R2_标线2	MESH	1	0	0
+R2_烧瓶夹环	MESH	0	0	0
+R2_瓶夹接头	MESH	1	0	0
+R2_角码	MESH	1	0	0
+R2_角码.001	MESH	1	0	0
+R2_踢脚避位	MESH	0	0	0
+R2_过厅侧墙右	MESH	1	0	0
+R2_过厅侧墙左	MESH	1	0	0
+R2_过厅地坪	MESH	1	0	0
+R2_过厅扶手	MESH	1	0	0
+R2_过厅标带	MESH	1	0	0
+R2_过厅灯	LIGHT	0	0	0
+R2_过厅端墙	MESH	1	0	0
+R2_过厅顶板	MESH	1	0	0
+R2_通风柜预留槽	MESH	0	0	0
+R2_门标	MESH	1	0	0
+侧玻璃框上	MESH	0	0	0
+侧玻璃框下	MESH	0	0	0
+侧玻璃框竖0	MESH	0	0	0
+侧玻璃框竖1	MESH	0	0	0
+出水弯头	MESH	1	0	1
+前墙	MESH	0	0	0
+前景门框柱	MESH	1	0	0
+前景门框锁片	MESH	0	0	0
+台面前沿	MESH	1	0	1
+台面挡水边	MESH	1	0	1
+台面瓶0标签	MESH	0	0	3
+台面瓶0液体	MESH	0	0	3
+台面瓶0瓶盖	MESH	0	0	3
+台面瓶0瓶肩	MESH	0	0	3
+台面瓶0瓶身	MESH	0	0	6
+台面瓶1标签	MESH	0	0	3
+台面瓶1液体	MESH	0	0	3
+台面瓶1瓶盖	MESH	0	0	3
+台面瓶1瓶肩	MESH	0	0	3
+台面瓶1瓶身	MESH	0	0	6
+台面瓶2标签	MESH	0	0	3
+台面瓶2液体	MESH	0	0	3
+台面瓶2瓶盖	MESH	0	0	3
+台面瓶2瓶肩	MESH	0	0	3
+台面瓶2瓶身	MESH	0	0	6
+台面瓶3标签	MESH	0	0	3
+台面瓶3液体	MESH	0	0	3
+台面瓶3瓶盖	MESH	0	0	3
+台面瓶3瓶肩	MESH	0	0	3
+台面瓶3瓶身	MESH	0	0	6
+右墙	MESH	1	0	0
+后墙右	MESH	0	0	0
+后墙左	MESH	0	0	0
+后墙窗上	MESH	0	0	0
+后墙窗下	MESH	0	0	0
+后段台面	MESH	1	0	0
+后段抽屉0	MESH	1	0	0
+后段抽屉1	MESH	1	0	0
+后段拉手0	MESH	0	0	0
+后段拉手1	MESH	0	0	0
+后段柜体	MESH	1	0	0
+后段柜门0	MESH	1	0	0
+后段柜门1	MESH	1	0	0
+后段瓶标签	MESH	0	0	0
+后段瓶瓶盖	MESH	0	0	0
+后段瓶瓶肩	MESH	0	0	0
+后段瓶瓶身	MESH	0	0	3
+圆凳杆	MESH	0	0	0
+圆凳脚0	MESH	0	0	0
+圆凳脚1	MESH	0	0	0
+圆凳脚2	MESH	0	0	0
+圆凳脚3	MESH	0	0	0
+圆凳脚4	MESH	0	0	0
+圆凳面	MESH	0	0	0
+圆底烧瓶	MESH	0	0	0
+圆底瓶颈	MESH	0	0	0
+地面	MESH	0	0	0
+培养皿0	MESH	0	0	0
+培养皿1	MESH	0	0	0
+培养皿2	MESH	0	0	0
+夜景预置顶灯	LIGHT	0	0	0
+天花板	MESH	0	0	0
+天花灯盘	MESH	1	0	0
+天花灯盘2	MESH	1	0	0
+天花灯面	MESH	0	0	0
+天花灯面2	MESH	0	0	0
+安全标识	MESH	1	0	0
+安全标识白	MESH	0	0	0
+导流槽0	MESH	0	0	0
+导流槽1	MESH	0	0	0
+导流槽2	MESH	0	0	0
+导流背板	MESH	0	0	0
+左台柜体	MESH	2	0	2
+左台踢脚	MESH	0	0	0
+左台面	MESH	2	0	1
+左墙	MESH	0	0	0
+左柜抽屉0	MESH	1	0	2
+左柜抽屉1	MESH	1	0	2
+左柜抽屉2	MESH	1	0	2
+左柜抽屉3	MESH	1	0	2
+左柜门0	MESH	1	0	2
+左柜门1	MESH	1	0	2
+左柜门2	MESH	1	0	2
+左柜门3	MESH	1	0	2
+急停按钮	MESH	0	0	0
+抽屉拉手0	MESH	0	0	2
+抽屉拉手1	MESH	0	0	2
+抽屉拉手2	MESH	0	0	2
+抽屉拉手3	MESH	0	0	2
+挂钟	MESH	0	0	0
+挂钟面	MESH	0	0	0
+控制屏	MESH	1	0	0
+控制屏光	MESH	0	0	0
+控制按钮0	MESH	0	0	0
+控制按钮1	MESH	0	0	0
+控制按钮2	MESH	0	0	0
+控制按钮3	MESH	0	0	0
+控制面板显示	MESH	0	0	0
+控制面板标牌	MESH	0	0	0
+插座0	MESH	1	0	0
+插座1	MESH	1	0	0
+插座2	MESH	1	0	0
+插座3	MESH	1	0	0
+插座4	MESH	1	0	0
+插座孔0a	MESH	0	0	0
+插座孔0b	MESH	0	0	0
+插座孔1a	MESH	0	0	0
+插座孔1b	MESH	0	0	0
+插座孔2a	MESH	0	0	0
+插座孔2b	MESH	0	0	0
+插座孔3a	MESH	0	0	0
+插座孔3b	MESH	0	0	0
+插座孔4a	MESH	0	0	0
+插座孔4b	MESH	0	0	0
+插座条	MESH	1	0	0
+暖气凹槽0	MESH	0	0	0
+暖气凹槽1	MESH	0	0	0
+暖气凹槽10	MESH	0	0	0
+暖气凹槽11	MESH	0	0	0
+暖气凹槽12	MESH	0	0	0
+暖气凹槽2	MESH	0	0	0
+暖气凹槽3	MESH	0	0	0
+暖气凹槽4	MESH	0	0	0
+暖气凹槽5	MESH	0	0	0
+暖气凹槽6	MESH	0	0	0
+暖气凹槽7	MESH	0	0	0
+暖气凹槽8	MESH	0	0	0
+暖气凹槽9	MESH	0	0	0
+暖气横管	MESH	0	0	0
+暖气片0	MESH	1	0	0
+暖气片1	MESH	1	0	0
+暖气片10	MESH	1	0	0
+暖气片11	MESH	1	0	0
+暖气片12	MESH	1	0	0
+暖气片13	MESH	1	0	0
+暖气片14	MESH	1	0	0
+暖气片15	MESH	1	0	0
+暖气片2	MESH	1	0	0
+暖气片3	MESH	1	0	0
+暖气片4	MESH	1	0	0
+暖气片5	MESH	1	0	0
+暖气片6	MESH	1	0	0
+暖气片7	MESH	1	0	0
+暖气片8	MESH	1	0	0
+暖气片9	MESH	1	0	0
+暖气管横	CURVE	0	0	0
+暖气阀	MESH	0	0	0
+暖气阀轮	MESH	0	0	0
+暖气面板	MESH	1	0	0
+暖气顶盖	MESH	1	0	0
+木门	MESH	1	0	0
+架瓶0_0标签	MESH	0	0	2
+架瓶0_0液体	MESH	0	0	2
+架瓶0_0瓶盖	MESH	0	0	2
+架瓶0_0瓶肩	MESH	0	0	2
+架瓶0_0瓶身	MESH	0	0	5
+架瓶0_10标签	MESH	0	0	2
+架瓶0_10液体	MESH	0	0	2
+架瓶0_10瓶盖	MESH	0	0	2
+架瓶0_10瓶肩	MESH	0	0	2
+架瓶0_10瓶身	MESH	0	0	5
+架瓶0_1标签	MESH	0	0	2
+架瓶0_1液体	MESH	0	0	2
+架瓶0_1瓶盖	MESH	0	0	2
+架瓶0_1瓶肩	MESH	0	0	2
+架瓶0_1瓶身	MESH	0	0	5
+架瓶0_2标签	MESH	0	0	2
+架瓶0_2液体	MESH	0	0	2
+架瓶0_2瓶盖	MESH	0	0	2
+架瓶0_2瓶肩	MESH	0	0	2
+架瓶0_2瓶身	MESH	0	0	5
+架瓶0_3标签	MESH	0	0	2
+架瓶0_3液体	MESH	0	0	2
+架瓶0_3瓶盖	MESH	0	0	2
+架瓶0_3瓶肩	MESH	0	0	2
+架瓶0_3瓶身	MESH	0	0	5
+架瓶0_4标签	MESH	0	0	2
+架瓶0_4液体	MESH	0	0	2
+架瓶0_4瓶盖	MESH	0	0	2
+架瓶0_4瓶肩	MESH	0	0	2
+架瓶0_4瓶身	MESH	0	0	5
+架瓶0_6标签	MESH	0	0	2
+架瓶0_6液体	MESH	0	0	2
+架瓶0_6瓶盖	MESH	0	0	2
+架瓶0_6瓶肩	MESH	0	0	2
+架瓶0_6瓶身	MESH	0	0	5
+架瓶0_7标签	MESH	0	0	2
+架瓶0_7液体	MESH	0	0	2
+架瓶0_7瓶盖	MESH	0	0	2
+架瓶0_7瓶肩	MESH	0	0	2
+架瓶0_7瓶身	MESH	0	0	5
+架瓶0_8标签	MESH	0	0	2
+架瓶0_8液体	MESH	0	0	2
+架瓶0_8瓶盖	MESH	0	0	2
+架瓶0_8瓶肩	MESH	0	0	2
+架瓶0_8瓶身	MESH	0	0	5
+架瓶0_9标签	MESH	0	0	2
+架瓶0_9液体	MESH	0	0	2
+架瓶0_9瓶盖	MESH	0	0	2
+架瓶0_9瓶肩	MESH	0	0	2
+架瓶0_9瓶身	MESH	0	0	5
+架瓶1_0标签	MESH	0	0	2
+架瓶1_0液体	MESH	0	0	2
+架瓶1_0瓶盖	MESH	0	0	2
+架瓶1_0瓶肩	MESH	0	0	2
+架瓶1_0瓶身	MESH	0	0	5
+架瓶1_10标签	MESH	0	0	2
+架瓶1_10液体	MESH	0	0	2
+架瓶1_10瓶盖	MESH	0	0	2
+架瓶1_10瓶肩	MESH	0	0	2
+架瓶1_10瓶身	MESH	0	0	5
+架瓶1_1标签	MESH	0	0	2
+架瓶1_1液体	MESH	0	0	2
+架瓶1_1瓶盖	MESH	0	0	2
+架瓶1_1瓶肩	MESH	0	0	2
+架瓶1_1瓶身	MESH	0	0	5
+架瓶1_2标签	MESH	0	0	2
+架瓶1_2液体	MESH	0	0	2
+架瓶1_2瓶盖	MESH	0	0	2
+架瓶1_2瓶肩	MESH	0	0	2
+架瓶1_2瓶身	MESH	0	0	5
+架瓶1_3标签	MESH	0	0	2
+架瓶1_3液体	MESH	0	0	2
+架瓶1_3瓶盖	MESH	0	0	2
+架瓶1_3瓶肩	MESH	0	0	2
+架瓶1_3瓶身	MESH	0	0	5
+架瓶1_4标签	MESH	0	0	2
+架瓶1_4液体	MESH	0	0	2
+架瓶1_4瓶盖	MESH	0	0	2
+架瓶1_4瓶肩	MESH	0	0	2
+架瓶1_4瓶身	MESH	0	0	5
+架瓶1_6标签	MESH	0	0	2
+架瓶1_6液体	MESH	0	0	2
+架瓶1_6瓶盖	MESH	0	0	2
+架瓶1_6瓶肩	MESH	0	0	2
+架瓶1_6瓶身	MESH	0	0	5
+架瓶1_7标签	MESH	0	0	2
+架瓶1_7液体	MESH	0	0	2
+架瓶1_7瓶盖	MESH	0	0	2
+架瓶1_7瓶肩	MESH	0	0	2
+架瓶1_7瓶身	MESH	0	0	5
+架瓶1_8标签	MESH	0	0	2
+架瓶1_8液体	MESH	0	0	2
+架瓶1_8瓶盖	MESH	0	0	2
+架瓶1_8瓶肩	MESH	0	0	2
+架瓶1_8瓶身	MESH	0	0	5
+架瓶1_9标签	MESH	0	0	2
+架瓶1_9液体	MESH	0	0	2
+架瓶1_9瓶盖	MESH	0	0	2
+架瓶1_9瓶肩	MESH	0	0	2
+架瓶1_9瓶身	MESH	0	0	5
+柜内侧壁0	MESH	1	0	0
+柜内侧壁1	MESH	1	0	0
+柜内导流背板面	MESH	1	0	0
+柜内工作台垫	MESH	1	0	0
+柜内洗瓶	MESH	0	0	0
+柜内洗瓶嘴	MESH	0	0	0
+柜内烧杯	MESH	0	0	0
+柜内烧杯液	MESH	0	0	0
+柜内琥珀瓶	MESH	0	0	0
+柜内琥珀瓶盖	MESH	0	0	0
+柜内瓶标签	MESH	0	0	0
+柜内瓶瓶盖	MESH	0	0	0
+柜内瓶瓶肩	MESH	0	0	0
+柜内瓶瓶身	MESH	0	0	3
+柜后气管	MESH	0	0	0
+柜后水管	MESH	0	0	0
+柜插座0	MESH	1	0	0
+柜插座1	MESH	1	0	0
+柜插座2	MESH	1	0	0
+柜门拉手0	MESH	0	0	2
+柜门拉手1	MESH	0	0	2
+柜门拉手2	MESH	0	0	2
+柜门拉手3	MESH	0	0	2
+柜门横缝	MESH	0	0	2
+柜门竖缝0	MESH	0	0	2
+柜门竖缝1	MESH	0	0	2
+柜门竖缝2	MESH	0	0	2
+柜门铰链0	MESH	0	0	2
+柜门铰链1	MESH	0	0	2
+柜门铰链2	MESH	0	0	2
+柜门铰链3	MESH	0	0	2
+水槽内	MESH	0	0	1
+水槽开孔cutter	MESH	0	0	1
+水槽排水	MESH	0	0	1
+水槽排水盖	MESH	0	0	1
+水槽溢流孔0	MESH	0	0	1
+水槽溢流孔1	MESH	0	0	1
+水槽溢流孔2	MESH	0	0	1
+水槽盆	MESH	0	0	1
+水槽盆体	MESH	1	0	1
+水槽盆底	MESH	0	0	1
+水槽边框	MESH	0	0	1
+水气阀0	MESH	0	0	0
+水气阀1	MESH	0	0	0
+灭火器	MESH	0	0	0
+灭火器喷嘴	MESH	0	0	0
+烧杯	MESH	0	0	1
+烧杯液	MESH	0	0	1
+百叶0	MESH	0	0	1
+百叶1	MESH	0	0	1
+百叶2	MESH	0	0	1
+百叶3	MESH	0	0	1
+百叶4	MESH	0	0	1
+百叶5	MESH	0	0	1
+百叶卷筒	MESH	0	0	0
+百叶槽0	MESH	0	0	0
+百叶槽1	MESH	0	0	0
+百叶槽10	MESH	0	0	0
+百叶槽11	MESH	0	0	0
+百叶槽2	MESH	0	0	0
+百叶槽3	MESH	0	0	0
+百叶槽4	MESH	0	0	0
+百叶槽5	MESH	0	0	0
+百叶槽6	MESH	0	0	0
+百叶槽7	MESH	0	0	0
+百叶槽8	MESH	0	0	0
+百叶槽9	MESH	0	0	0
+盆区工作灯	LIGHT	0	0	0
+相机目标	EMPTY	0	0	0
+移门右框	MESH	0	1	1
+移门导轨内衬0	MESH	0	0	0
+移门导轨内衬1	MESH	0	0	0
+移门导轨右	MESH	0	0	0
+移门导轨左	MESH	0	0	0
+移门左框	MESH	0	1	1
+移门底握把	MESH	1	1	1
+移门玻璃	MESH	0	1	1
+移门顶框	MESH	0	1	1
+窗光太阳	LIGHT	0	0	0
+窗台	MESH	1	0	0
+窗台板	MESH	1	0	0
+窗外天光面	MESH	0	0	0
+窗框横0	MESH	1	0	0
+窗框横1	MESH	1	0	0
+窗框横2	MESH	1	0	0
+窗框竖0	MESH	1	0	0
+窗框竖1	MESH	1	0	0
+窗框竖2	MESH	1	0	0
+窗洞上Reveal	MESH	0	0	0
+窗洞右Reveal	MESH	0	0	0
+窗洞左Reveal	MESH	0	0	0
+窗洞面光	LIGHT	0	0	0
+窗玻璃0	MESH	0	0	0
+窗玻璃1	MESH	0	0	0
+窗玻璃2	MESH	0	0	0
+窗玻璃3	MESH	0	0	0
+窗边立管0	MESH	0	0	0
+窗边立管1	MESH	0	0	0
+立管2	CURVE	0	0	0
+膝部右板	MESH	1	0	0
+膝部左板	MESH	1	0	0
+膝部横梁	MESH	1	0	0
+膝部背板	MESH	0	0	0
+行程标识	MESH	1	1	0
+试剂架侧板0	MESH	1	0	0
+试剂架侧板1	MESH	1	0	0
+试剂架侧板2	MESH	1	0	0
+试剂架层板0	MESH	1	0	0
+试剂架层板1	MESH	1	0	0
+试剂架护栏0	MESH	0	0	0
+试剂架护栏1	MESH	0	0	0
+试管0	MESH	0	0	1
+试管1	MESH	0	0	1
+试管2	MESH	0	0	1
+试管3	MESH	0	0	1
+试管架	MESH	1	0	1
+踢脚右	MESH	1	0	0
+踢脚后	MESH	0	0	0
+踢脚左	MESH	1	0	0
+通风柜侧玻璃	MESH	0	0	0
+通风柜内灯	LIGHT	0	0	0
+通风柜内顶	MESH	1	0	0
+通风柜前饰面	MESH	1	0	0
+通风柜台面	MESH	1	0	0
+通风柜右柱	MESH	1	0	0
+通风柜左柱	MESH	1	0	0
+通风柜控制面板	MESH	1	0	0
+通风柜背板	MESH	0	0	0
+通风柜顶板	MESH	1	0	0
+通风柜顶箱	MESH	2	0	0
+铁架台夹	MESH	0	0	0
+铁架台底	MESH	1	0	0
+铁架台杆	MESH	0	0	0
+锥形瓶	MESH	0	0	1
+锥形瓶颈	MESH	0	0	1
+门把手	MESH	0	0	0
+门把手底座	MESH	0	0	0
+门把手横杆	MESH	1	0	0
+门框上	MESH	0	0	0
+门框右	MESH	0	0	0
+门框左	MESH	0	0	0
+门框饰上	MESH	1	0	0
+门框饰右	MESH	1	0	0
+门框饰左	MESH	1	0	0
+门踢板	MESH	0	0	0
+门铰链	EMPTY	0	0	1
+阀手轮0	MESH	0	0	0
+阀手轮1	MESH	0	0	0
+阀芯连接	MESH	1	0	1
+顶灯光1	LIGHT	0	0	0
+顶灯光2	LIGHT	0	0	0
+鹅颈龙头	CURVE	0	0	1
+龙头出水嘴	MESH	0	0	1
+龙头底座	MESH	0	0	1
+龙头底座环	MESH	0	0	1
+龙头把手	MESH	0	0	1
+~~~
